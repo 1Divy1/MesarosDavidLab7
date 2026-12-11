@@ -1,0 +1,22 @@
+# Build outputs
+bin/
+obj/
+
+# IDE / user-specific files
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+
+# OS-generated files
+.DS_Store
+
+# Local SQLite databases
+*.db3
+*.db3-shm
+*.db3-wal
+
+# Lab handout (course material, not part of the project)
+Laborator_7.pdf
