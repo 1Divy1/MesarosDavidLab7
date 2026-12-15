@@ -27,6 +27,10 @@
                <MauiXaml Update="MyPage.xaml" Inflator="Runtime" /> (force runtime inflation) -->
         <MauiXamlInflator>SourceGen</MauiXamlInflator>
 
+        <!-- Laborator 8: proiectul ShoppingListAPI se află într-un subfolder al acestui proiect.
+             Fără această excludere, aplicația MAUI ar compila și fișierele .cs ale serviciului web. -->
+        <DefaultItemExcludes>$(DefaultItemExcludes);ShoppingListAPI\**</DefaultItemExcludes>
+
         <!-- Display name -->
         <ApplicationTitle>MesarosDavidLab7</ApplicationTitle>
 
@@ -68,7 +72,6 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0"/>
-        <PackageReference Include="sqlite-net-pcl" Version="1.9.172"/>
     </ItemGroup>
 
 </Project>

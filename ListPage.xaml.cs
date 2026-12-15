@@ -1,5 +1,4 @@
 using System.Globalization;
-using SQLite;
 using MesarosDavidLab7.Data;
 using MesarosDavidLab7.Models;
 
@@ -7,12 +6,12 @@ namespace MesarosDavidLab7;
 
 public partial class ListPage : ContentPage, IQueryAttributable
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListPage(ShoppingListDatabase database)
+    public ListPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     // Primește parametrii transmiși prin GoToAsync
@@ -49,14 +48,18 @@ public partial class ListPage : ContentPage, IQueryAttributable
         slist.Date = DateTime.Now;
         try
         {
-            await database.SaveShopListAsync(slist);
+            await service.SaveShopListAsync(slist);
             await Shell.Current.GoToAsync("..");
         }
-        catch (SQLiteException)
+        catch (DuplicateDescriptionException ex)
         {
-            // descrierea trebuie să fie unică (atributul [Unique])
+            // Sarcina 2: serviciul a răspuns cu 409 Conflict
+            await DisplayAlertAsync("Descriere duplicată", ex.Message, "OK");
+        }
+        catch (HttpRequestException ex)
+        {
             await DisplayAlertAsync("Eroare",
-                "Există deja o listă cu această descriere.", "OK");
+                $"Lista nu a putut fi salvată: {ex.Message}", "OK");
         }
     }
 
@@ -77,7 +80,16 @@ public partial class ListPage : ContentPage, IQueryAttributable
             if (!confirm)
                 return;
 
-            await database.DeleteShopListAsync(slist);
+            try
+            {
+                await service.DeleteShopListAsync(slist);
+            }
+            catch (HttpRequestException ex)
+            {
+                await DisplayAlertAsync("Eroare",
+                    $"Lista nu a putut fi ștearsă: {ex.Message}", "OK");
+                return;
+            }
         }
         await Shell.Current.GoToAsync("..");
     }

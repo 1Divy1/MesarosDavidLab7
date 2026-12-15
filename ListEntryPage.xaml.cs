@@ -5,12 +5,15 @@ namespace MesarosDavidLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    // numărul ultimei cereri de încărcare; vezi LoadShopListsAsync
+    int loadRequest;
+
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     // Se execută de fiecare dată când pagina devine vizibilă,
@@ -22,18 +25,48 @@ public partial class ListEntryPage : ContentPage
         await LoadShopListsAsync(searchBar.Text);
     }
 
-    // Sarcina 1: filtrăm listele la fiecare modificare a textului căutat.
+    // Sarcina 1: căutăm pe server la fiecare modificare a textului căutat.
     async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
         await LoadShopListsAsync(e.NewTextValue);
     }
 
-    // Dacă textul este gol, afișăm toate listele.
+    // Sarcina 3: tragerea în jos a listei reîncarcă listele de pe server.
+    async void OnRefreshing(object? sender, EventArgs e)
+    {
+        await LoadShopListsAsync(searchBar.Text);
+        refreshView.IsRefreshing = false;
+    }
+
+    // Încarcă listele de pe server: toate, dacă textul căutat este gol,
+    // altfel doar cele a căror descriere conține textul.
     async Task LoadShopListsAsync(string? text)
     {
-        collectionView.ItemsSource = string.IsNullOrWhiteSpace(text)
-            ? await database.GetShopListsAsync()
-            : await database.SearchShopListsAsync(text.Trim());
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            await DisplayAlertAsync("Fără conexiune",
+                "Verificați conexiunea la internet.", "OK");
+            return;
+        }
+
+        // La tastare pornesc mai multe cereri, iar răspunsurile pot sosi în altă ordine.
+        // Afișăm doar rezultatul ultimei cereri, ca lista să corespundă textului din SearchBar.
+        int request = ++loadRequest;
+        try
+        {
+            List<ShopList> lists = string.IsNullOrWhiteSpace(text)
+                ? await service.GetShopListsAsync()
+                : await service.SearchShopListsAsync(text.Trim());
+
+            if (request == loadRequest)
+                collectionView.ItemsSource = lists;
+        }
+        catch (HttpRequestException ex)
+        {
+            if (request == loadRequest)
+                await DisplayAlertAsync("Eroare",
+                    $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
+        }
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)

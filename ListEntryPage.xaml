@@ -18,8 +18,11 @@
                    Placeholder="Search shopping lists"
                    TextChanged="OnSearchTextChanged" />
 
+        <!-- Sarcina 3: tragerea în jos a listei reîncarcă listele de pe server -->
+        <RefreshView x:Name="refreshView"
+                     Grid.Row="1"
+                     Refreshing="OnRefreshing">
         <CollectionView x:Name="collectionView"
-                        Grid.Row="1"
                         Margin="20"
                         SelectionMode="Single"
                         SelectionChanged="OnSelectionChanged">
@@ -40,5 +43,6 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+        </RefreshView>
     </Grid>
 </ContentPage>

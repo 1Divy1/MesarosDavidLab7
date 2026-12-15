@@ -1,0 +1,59 @@
+@ShoppingListAPI_HostAddress = http://localhost:5143
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists
+Accept: application/json
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Cumpărături weekend",
+  "date": "2026-12-19T10:00:00",
+  "budget": 150.50
+}
+
+###
+
+PUT {{ShoppingListAPI_HostAddress}}/api/shoplists/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "description": "Cumpărături weekend (modificat)",
+  "date": "2026-12-19T10:00:00",
+  "budget": 200
+}
+
+###
+
+DELETE {{ShoppingListAPI_HostAddress}}/api/shoplists/1
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "",
+  "date": "2026-12-19T10:00:00",
+  "budget": 100
+}
+
+### Sarcina 1: căutarea listelor după descriere
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists/search?text=lapte
+Accept: application/json
+
+### Sarcina 2: o a doua listă cu aceeași descriere → 409 Conflict
+### (trimiteți de două ori; a doua cerere primește 409)
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Lapte și pâine",
+  "date": "2026-12-19T10:00:00",
+  "budget": 50
+}
